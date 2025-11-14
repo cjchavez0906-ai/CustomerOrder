@@ -1,0 +1,142 @@
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.InputMismatchException;
+import java.util.Scanner;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Scanner scan = new Scanner(System.in);
+
+        String selectedCountry = chooseCountry(scan);
+        int[] counts = ticketCount(scan);
+        int adult = counts[0];
+        int child = counts[1];
+
+        double[] prices = getCountryPrices(selectedCountry);
+        double totalAdult = adult * prices[0];
+        double totalChild = child * prices[1];
+
+        double total = totalAdult + totalChild;
+
+        double discount = 0;
+        if (total > 1500) {
+            discount = 90.00;    // example discount
+            total -= discount;
+        }
+
+        printResult(selectedCountry, adult, child, totalAdult, totalChild, discount, total);
+
+        saveToFile(selectedCountry, adult, child, totalAdult, totalChild, discount, total);
+
+        myText("\nThanks for Choosing, CJ Airlines");
+    }
+
+    public static void myText(String text) {
+        System.out.println(text);
+    }
+
+    public static String chooseCountry(Scanner scan) {
+        myText("Country Name    Adult Price   Children Price");
+        myText("Singapore       $500          $300");
+        myText("Canada          $700          $500");
+        myText("Thailand        $500          $500");
+        myText("Australia       $800          $600");
+        myText("Hongkong        $400          $300");
+        myText("Vietnam         $500          $400");
+        myText("Brunei          $600          $500");
+        myText("China           $700          $600");
+        myText("Indonesia       $300          $300");
+        myText("Taiwan          $500          $300");
+
+        scan.nextLine();
+
+        String country = "";
+        boolean valid = false;
+
+        while (!valid) {
+            System.out.print("Enter Country Name: ");
+            country = scan.nextLine().trim();
+
+            switch (country.toLowerCase()) {
+                case "singapore":
+                case "canada":
+                case "thailand":
+                case "australia":
+                case "hongkong":
+                case "vietnam":
+                case "brunei":
+                case "china":
+                case "indonesia":
+                case "taiwan":
+                    valid = true;
+                    break;
+                default:
+                    System.out.println("Invalid country. Please type one from the list.");
+            }
+        }
+
+        return capitalize(country);
+    }
+    public static String capitalize(String text) {
+        return text.substring(0, 1).toUpperCase() + text.substring(1).toLowerCase();
+    }
+
+    public static int[] ticketCount(Scanner scan) {
+        int adult = 0, child = 0;
+
+        try {
+            System.out.print("Number of Adults: ");
+            adult = scan.nextInt();
+            System.out.print("Number of Children: ");
+            child = scan.nextInt();
+        } catch (Exception e) {
+            System.out.println("Invalid number!");
+        }
+
+        return new int[]{adult, child};
+    }
+
+    public static double[] getCountryPrices(String country) {
+        switch (country) {
+            case "Singapore": return new double[]{500, 300};
+            case "Canada": return new double[]{700, 500};
+            case "Thailand": return new double[]{500, 500};
+            case "Australia": return new double[]{800, 600};
+            case "Hongkong": return new double[]{400, 300};
+            case "Vietnam": return new double[]{500, 400};
+            case "Brunei": return new double[]{600, 500};
+            case "China": return new double[]{700, 600};
+            case "Indonesia": return new double[]{300, 300};
+            case "Taiwan": return new double[]{500, 300};
+        }
+        return new double[]{0, 0};
+    }
+
+    public static void printResult(String country, int adult, int child, double tA, double tC, double disc, double total) {
+        System.out.println("\n--- RESULT ---");
+        System.out.println("Name of Country: " + country);
+        System.out.println("Number of Adults: " + adult);
+        System.out.println("Number of Children: " + child);
+        System.out.printf("Total Price of Adults: %.2f\n", tA);
+        System.out.printf("Total Price of Children: %.2f\n", tC);
+        System.out.printf("Discount: %.2f\n", disc);
+        System.out.printf("Total Rate: %.2f\n", total);
+    }
+
+    public static void saveToFile(String country, int adult, int child, double tA, double tC, double disc, double total) {
+        try {
+            FileWriter file = new FileWriter("airline_receipt.txt");
+            file.write("Country: " + country + "\n");
+            file.write("Adults: " + adult + "\n");
+            file.write("Children: " + child + "\n");
+            file.write("Adult Total: " + tA + "\n");
+            file.write("Child Total: " + tC + "\n");
+            file.write("Discount: " + disc + "\n");
+            file.write("Total Rate: " + total + "\n");
+            file.close();
+        } catch (IOException e) {
+            System.out.println("File writing error!");
+        }
+    }
+}
